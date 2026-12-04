@@ -425,16 +425,18 @@ body {
     '<path d="M4 -4.2L5.4 2.2H-0.6V8H-3.4"/>';
   const toFace = arrow(-13, -7.5, -4.6, -7.5);   // tip stops 6.3 short of the head
   const toFeet = arrow(-13.5, 0.4, -8.6, 4.2);  // tip stops ~6 short of the foot
-  const glassTop = '<path d="M-11 -11.5Q-3 -14.5 5 -13.6"/>';
+  // The defrost icon in miniature (same drawing, scaled, strokes kept as heavy) above the feet arrow, for "feet and defrost".
+  const miniLifts = [-3.4, 3.4].map(x => `<path d="M${x} 3.4V-3.4M${x - 2} -1.2L${x} -3.6L${x + 2} -1.2"/>`).join('');
   const windshield = '<path d="M-10 7Q0 4.6 10 7L8 -7Q0 -9.2 -8 -7Z"/>';
   const lifts = [-4, 0, 4].map(x => `<path d="M${x} 3.6C${x - 1.4} 1.6 ${x + 1.4} -0.4 ${x} -2.4"/><path d="M${x - 1.6} -1L${x} -3.2L${x + 1.6} -1"/>`).join('');
+  const glassTop = `<g transform="translate(-7.6 -8.4) scale(0.6)" stroke-width="2.9">${windshield}${miniLifts}</g>`;
   // Each drawing is shifted so its own bounds are centred on the tick's line (the arrows make them lopsided).
   const centred = (dx, dy, svg) => `<g transform="translate(${dx} ${dy})">${svg}</g>`;
   const icons = [
     centred(3.6, 0.9, person + toFace),
     centred(3.6, 0.9, person + toFace + toFeet),
     centred(3.6, 0.9, person + toFeet),
-    centred(3.6, 3.25, person + toFeet + glassTop),
+    centred(3.6, 2.75, person + toFeet + glassTop),
     centred(0, 1.1, windshield + lifts),
   ];
   const fanIcon = '<g fill="#d9d6cf">' + [0, 120, 240].map(r => `<ellipse cx="0" cy="-4.6" rx="2.6" ry="4.4" transform="rotate(${r}) rotate(28 0 -1)"/>`).join('') + '<circle r="1.6" fill="#111"/></g>';
