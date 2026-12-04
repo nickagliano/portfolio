@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/x-icon" href="public/favicon.ico" />
+<title>Climate Control</title>
+<style>
+:root {
+  --tint: 225 225 220;
+  --ta: .1;
+  --dial: clamp(96px, 27vw, 180px);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .55 0 0 0 -.24'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --pebble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='.22' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 .42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 40%, rgb(var(--tint) / var(--ta)), transparent 72%),
+    linear-gradient(#0b0c0f, #121317 60%, #08090b);
+  color: #ddd;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Way back: the main page's type and colours */
+.back {
+  position: fixed; top: 12px; left: 12px; z-index: 10;
+  font: 500 13px/1 "Inter", system-ui, sans-serif;
+  color: #1f1f1f; background: #fff;
+  padding: 7px 10px; text-decoration: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+.back:hover { text-decoration: underline; text-decoration-color: #9a9a9a; text-underline-offset: 3px; }
+
+#air { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+.car { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; user-select: none; -webkit-user-select: none; }
+
+/* Windshield */
+.glass-frame {
+  position: relative; z-index: 1;
+  width: min(1040px, 100%); margin: 0 auto;
+  height: clamp(100px, 21vh, 190px);
+  background: #050506;
+  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+}
+.glass {
+  position: absolute; inset: 10px 14px 0;
+  clip-path: polygon(4.6% 0, 95.4% 0, 100% 100%, 0 100%);
+  overflow: hidden;
+  background: linear-gradient(#101b33, #2e4470 40%, #7d7f9c 62%, #e7a46c 76%, #f6cf98 79%, #1b1d1c 79.5%, #0d0e0e);
+}
+.glass::before { /* hills */
+  content: ""; position: absolute; left: -5%; right: -5%; top: 64%; height: 18%;
+  background:
+    radial-gradient(ellipse 30% 100% at 20% 100%, #232530 98%, transparent 100%),
+    radial-gradient(ellipse 40% 80% at 75% 100%, #1b1d26 98%, transparent 100%);
+}
+.road {
+  position: absolute; left: 0; right: 0; top: 79.5%; bottom: 0;
+  background: #2a2a2c;
+  clip-path: polygon(49% 0, 51% 0, 85% 100%, 15% 100%);
+}
+.road::after {
+  content: ""; position: absolute; left: 49.7%; width: .6%; top: 0; bottom: 0;
+  background: repeating-linear-gradient(#e8d27a 0 6px, transparent 6px 14px);
+}
+.sheen {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(112deg, transparent 28%, rgba(255,255,255,.09) 36%, transparent 44%, transparent 60%, rgba(255,255,255,.05) 64%, transparent 70%),
+    linear-gradient(rgb(var(--tint) / .1), rgb(var(--tint) / .1));
+}
+.fog {
+  --clear: -25;
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(255,255,255,.35) 0 .8px, transparent 1.6px) 0 0 / 17px 13px,
+    radial-gradient(circle at 70% 20%, rgba(255,255,255,.45) 0 1.6px, rgba(120,130,140,.25) 2.2px, transparent 2.8px) 5px 7px / 41px 29px,
+    radial-gradient(circle at 20% 80%, rgba(255,255,255,.4) 0 1.1px, transparent 2px) 11px 3px / 31px 23px,
+    var(--grain),
+    linear-gradient(rgba(214,220,228,.88), rgba(190,198,208,.8));
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  -webkit-mask-image: linear-gradient(to top, transparent calc(var(--clear) * 1%), #000 calc(var(--clear) * 1% + 25%));
+  mask-image: linear-gradient(to top, transparent calc(var(--clear) * 1%), #000 calc(var(--clear) * 1% + 25%));
+}
+.mirror {
+  position: absolute; z-index: 2; top: 0; left: 50%; transform: translateX(-50%);
+  width: clamp(70px, 14vw, 120px); height: clamp(20px, 3.4vw, 30px);
+  border-radius: 0 0 14px 14px / 0 0 12px 12px;
+  background: linear-gradient(#2a2c30, #0c0d0f);
+  box-shadow: 0 4px 8px rgba(0,0,0,.7), inset 0 -2px 0 #555, inset 0 -3px 0 #111;
+}
+
+/* Dash */
+.dash {
+  position: relative;
+  flex: 1;
+  display: flex; flex-direction: column;
+  margin-top: -2px;
+  padding: 0 16px 70px;
+  background:
+    var(--pebble),
+    radial-gradient(ellipse 70% 60% at 50% 30%, rgb(var(--tint) / calc(var(--ta) * .6)), transparent 80%),
+    linear-gradient(#1c1e22, #121316 160px, #0c0d0f);
+  background-size: 160px 160px, auto, auto;
+  border-radius: 50% 50% 0 0 / 22px 22px 0 0;
+  box-shadow: 0 -1px 0 #34373c;
+}
+.defrost {
+  position: relative; z-index: 1;
+  width: min(760px, 86%); height: 9px; margin: 0 auto;
+  border-radius: 0 0 5px 5px;
+  background: repeating-linear-gradient(90deg, #000 0 9px, #26282c 9px 12px);
+  box-shadow: inset 0 3px 3px #000, 0 1px 0 rgba(255,255,255,.06);
+}
+.vents {
+  position: relative; z-index: 1;
+  display: flex; justify-content: center; gap: clamp(24px, 12vw, 180px);
+  padding: clamp(18px, 3.4vh, 30px) 0 clamp(14px, 2.6vh, 24px);
+}
+.vent {
+  position: relative;
+  width: clamp(96px, 26vw, 180px); height: clamp(34px, 8vw, 54px);
+  padding: 5px; border-radius: 12px;
+  background: linear-gradient(#fafafa, #8a8a8a 42%, #e9e9e9 56%, #565656);
+  box-shadow: 0 5px 10px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.1);
+}
+.vent i {
+  display: block; height: 100%; border-radius: 8px;
+  background: repeating-linear-gradient(#3a3a3a 0 1px, #1a1a1a 1px 3px, #030303 3px 7px);
+  box-shadow: inset 0 4px 7px #000;
+  transition: box-shadow .4s;
+}
+.vent.on i, .footwell.on { box-shadow: inset 0 4px 7px #000, inset 0 0 16px rgb(var(--tint) / .55); }
+.vent b {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 16px; height: 9px; border-radius: 3px;
+  background: linear-gradient(#f4f4f4, #8c8c8c);
+  box-shadow: 0 2px 3px rgba(0,0,0,.8);
+}
+
+/* The panel: chrome trim around textured black plastic */
+.panel {
+  position: relative; z-index: 3;
+  width: min(720px, 100%); margin: 0 auto;
+  padding: 6px; border-radius: 30px;
+  background: linear-gradient(#f2f2f2, #8d8d8d 26%, #fbfbfb 50%, #616161 74%, #c8c8c8);
+  box-shadow: 0 22px 34px rgba(0,0,0,.7), 0 6px 10px rgba(0,0,0,.6), 0 -1px 0 rgba(255,255,255,.25);
+}
+.panel-in {
+  position: relative; overflow: hidden;
+  border-radius: 24px;
+  padding: clamp(10px, 2.6vw, 24px) clamp(6px, 2.6vw, 26px) clamp(18px, 3vw, 30px);
+  background:
+    var(--grain),
+    radial-gradient(ellipse 80% 60% at 50% 0%, #262729, #151617 62%, #0b0b0c);
+  background-size: 180px 180px, auto;
+  box-shadow: inset 0 3px 8px rgba(0,0,0,.95), inset 0 -1px 0 rgba(255,255,255,.07), inset 0 0 0 1px #000;
+}
+.panel-in::before { /* that early-2000s gloss swoosh */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46%;
+  border-radius: 24px 24px 50% 50% / 24px 24px 22% 22%;
+  background: linear-gradient(rgba(255,255,255,.11), rgba(255,255,255,.025) 70%, rgba(255,255,255,0));
+  pointer-events: none;
+}
+.screw {
+  position: absolute; width: 13px; height: 13px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fafafa, #a3a3a3 42%, #4d4d4d 82%);
+  box-shadow: 0 0 0 2px #060606, 0 0 0 3px rgba(255,255,255,.06), inset 0 -1px 2px rgba(0,0,0,.6);
+  transform: rotate(var(--r, 20deg));
+}
+.screw::before, .screw::after {
+  content: ""; position: absolute; left: 18%; right: 18%; top: calc(50% - 1px); height: 2px;
+  background: #2e2e2e; box-shadow: 0 1px 0 rgba(255,255,255,.5);
+}
+.screw::after { transform: rotate(90deg); }
+.screw.tl { top: 10px; left: 12px; } .screw.tr { top: 10px; right: 12px; --r: 65deg; }
+.screw.bl { bottom: 10px; left: 12px; --r: 110deg; } .screw.br { bottom: 10px; right: 12px; --r: -15deg; }
+
+.knobs { position: relative; display: flex; justify-content: space-evenly; }
+.seam {
+  height: 3px; margin: clamp(4px, 1vw, 10px) -40px clamp(16px, 2.4vw, 24px);
+  background: linear-gradient(#000, #000 50%, #2b2c2e);
+  box-shadow: 0 1px 0 rgba(255,255,255,.07);
+}
+.buttons { display: flex; justify-content: center; gap: clamp(28px, 10vw, 80px); }
+
+/* Knobs */
+.dial { position: relative; width: var(--dial); aspect-ratio: 1; }
+.plate { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.plate text { font: 700 17px "Helvetica Neue", Arial, sans-serif; fill: #d9d6cf; letter-spacing: .04em; }
+.bezel {
+  position: absolute; inset: 18.5%; border-radius: 50%;
+  background: radial-gradient(circle, #020202 76%, #0e0e0e 86%, #202122 100%);
+  box-shadow: inset 0 5px 9px rgba(0,0,0,.95), inset 0 -2px 2px rgba(255,255,255,.07), 0 0 0 1.5px #070707, 0 0 0 3px rgba(190,190,195,.28), 0 1px 0 3px rgba(255,255,255,.12);
+}
+.knob {
+  position: absolute; inset: 22%; border-radius: 50%;
+  touch-action: none; cursor: grab; outline: none;
+}
+.knob:active { cursor: grabbing; }
+.knob > div { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.cap-sh { filter: drop-shadow(0 7px 5px rgba(0,0,0,.8)) drop-shadow(0 2px 1px rgba(0,0,0,.9)); }
+.cap {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle, #1b1b1c 0 74%, #0a0a0a 75%, transparent 76.5%),
+    repeating-conic-gradient(#4a4a4c 0 1.6deg, #262628 1.6deg 3.4deg, #050505 3.4deg 5deg);
+}
+.cap::after { /* moulded dish in the face */
+  content: ""; position: absolute; inset: 14%; border-radius: 50%;
+  background: radial-gradient(circle, #141415, #1c1c1d 70%, #232324);
+}
+.fin-sh { filter: drop-shadow(0 4px 3px rgba(0,0,0,.85)) drop-shadow(0 1px 0 rgba(0,0,0,.9)); }
+.fin-rot { position: absolute; inset: 0; }
+.fin {
+  position: absolute; left: 37%; width: 26%; top: 3%; bottom: 3%;
+  border-radius: 45% / 14%;
+  background: linear-gradient(90deg, #121213, #2f2f31 40%, #2a2a2c 60%, #101011);
+}
+.ptr {
+  position: absolute; left: 50%; top: 5%; height: 30%; width: 3px; margin-left: -1.5px;
+  border-radius: 2px;
+  background: linear-gradient(#fffaf0, #d8d1bf);
+  box-shadow: 0 0 4px rgba(255,245,220,.35), 0 1px 0 rgba(0,0,0,.6);
+}
+.gloss {
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255,255,255,.17), rgba(255,255,255,0) 42%),
+    linear-gradient(rgba(255,255,255,.07), rgba(0,0,0,0) 45%, rgba(0,0,0,.3));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.14), inset 0 -1px 2px rgba(0,0,0,.5);
+  transition: box-shadow .15s;
+}
+.knob:focus-visible .gloss {
+  box-shadow: 0 0 0 3px rgba(255,181,46,.85), 0 0 18px rgba(255,170,30,.55), inset 0 1px 1px rgba(255,255,255,.14);
+}
+
+/* Push buttons */
+.pbtn {
+  appearance: none; -webkit-appearance: none; border: 0; background: none; padding: 0; margin: 0;
+  position: relative; cursor: pointer; touch-action: manipulation; outline: none;
+  width: clamp(96px, 25vw, 150px); height: clamp(44px, 11vw, 56px);
+  color: #d9d6cf; --led: #ffb52e; --led-off: #2a1c07;
+}
+.pbtn.ac { --led: #5dff7c; --led-off: #0b2410; }
+.pbtn .well {
+  position: absolute; inset: -6px -6px -3px; border-radius: 999px;
+  background: #030303;
+  box-shadow: inset 0 4px 7px #000, 0 1px 0 rgba(255,255,255,.09), 0 -1px 0 rgba(0,0,0,.7);
+}
+.bcap {
+  position: absolute; inset: 0; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; padding-top: 9%;
+  background: linear-gradient(#444547, #232425 46%, #121213 54%, #1d1e1f);
+  box-shadow: 0 5px 0 #000, 0 6px 2px rgba(0,0,0,.7), 0 12px 14px rgba(0,0,0,.7),
+              inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 4px rgba(0,0,0,.6);
+  transform: translateY(-5px);
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out;
+}
+.bcap::before { /* candy gloss */
+  content: ""; position: absolute; left: 9%; right: 9%; top: 5%; height: 44%;
+  border-radius: 999px;
+  background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,.04));
+}
+.pbtn.down .bcap {
+  transform: translateY(0);
+  box-shadow: 0 1px 0 #000, 0 1px 2px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 3px rgba(0,0,0,.6);
+}
+.pbtn:focus-visible .well { box-shadow: 0 0 0 3px rgba(255,181,46,.85), 0 0 16px rgba(255,170,30,.5); }
+.led {
+  position: absolute; top: 13%; left: 50%; width: 22px; height: 6px; margin-left: -11px;
+  border-radius: 3px; background: var(--led-off);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.08);
+  transition: background .08s, box-shadow .08s;
+}
+.pbtn[aria-pressed="true"] .led {
+  background: var(--led);
+  box-shadow: 0 0 4px var(--led), 0 0 12px var(--led), 0 0 26px color-mix(in srgb, var(--led) 50%, transparent), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.bcap svg { width: 46%; height: 60%; overflow: visible; position: relative; }
+.bcap .actext { font: 900 clamp(15px, 4vw, 21px)/1 "Arial Black", "Helvetica Neue", Arial, sans-serif; letter-spacing: .04em; position: relative; text-shadow: 0 -1px 0 #000; }
+
+/* Caption: a strip of embossed label tape stuck under the panel */
+.caption { position: relative; z-index: 4; text-align: center; margin: -12px 0 clamp(22px, 4vh, 40px); }
+.dymo {
+  display: inline-block; max-width: calc(100vw - 40px);
+  font: 900 clamp(11px, 3vw, 16px)/1.15 "Arial Black", Impact, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: .12em; text-transform: uppercase; color: #fff;
+  padding: .55em 1em .5em;
+  background: linear-gradient(#d92b2b, #b81919 50%, #9c1212);
+  clip-path: polygon(0 4%, 2% 0, 98% 0, 100% 5%, 99% 100%, 1% 100%);
+  text-shadow: 0 1px 0 rgba(0,0,0,.35), 0 -1px 0 rgba(255,255,255,.45);
+  transform: rotate(-1.4deg);
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.6));
+}
+
+.footwell {
+  position: relative; z-index: 1;
+  width: min(520px, 78%); height: 24px; margin: clamp(30px, 6vh, 60px) auto 0;
+  border-radius: 6px;
+  background: repeating-linear-gradient(90deg, #020202 0 7px, #222326 7px 10px);
+  box-shadow: inset 0 4px 6px #000, 0 1px 0 rgba(255,255,255,.07);
+  transition: box-shadow .4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bcap, .led, .gloss { transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">&larr; back</a>
+<canvas id="air" aria-hidden="true"></canvas>
+
+<main class="car">
+  <div class="glass-frame" aria-hidden="true">
+    <div class="glass"><div class="road"></div><div class="sheen"></div><div class="fog" id="fog"></div></div>
+    <div class="mirror"></div>
+  </div>
+
+  <div class="dash">
+    <div class="defrost" data-zone="defrost" aria-hidden="true"></div>
+    <div class="vents" aria-hidden="true">
+      <div class="vent" data-zone="face"><i></i><b></b></div>
+      <div class="vent" data-zone="face"><i></i><b></b></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-in">
+        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+        <div class="knobs" id="knobs"></div>
+        <div class="seam"></div>
+        <div class="buttons">
+          <button class="pbtn rec" type="button" aria-pressed="false" aria-label="Recirculate air">
+            <span class="well"></span>
+            <span class="bcap"><span class="led"></span>
+              <svg viewBox="-13 -8 26 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                <path d="M-12 5V1l4-1 3.5-5h9.5l4 5 3 1v4z"/>
+                <path d="M4 2.5a4 3 0 1 0-6.5 1.8"/><path d="M-4.6 1.6l1.3 2.9 2.8-1.4"/>
+              </svg>
+            </span>
+          </button>
+          <button class="pbtn ac" type="button" aria-pressed="false" aria-label="Air conditioning">
+            <span class="well"></span>
+            <span class="bcap"><span class="led"></span><span class="actext" aria-hidden="true">A/C</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="footwell" data-zone="feet" aria-hidden="true"></div>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---------- Sound: tiny filtered noise bursts ---------- */
+  let ac = null, noise = null;
+  function wake() {
+    if (!ac) {
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        const n = Math.floor(ac.sampleRate * 0.06);
+        noise = ac.createBuffer(1, n, ac.sampleRate);
+        const d = noise.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      } catch (e) { ac = null; return; }
+    }
+    if (ac.state === 'suspended') ac.resume();
+  }
+  ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, wake, { capture: true, passive: true }));
+  function burst(freq, gain, dur, q = 3, when = 0) {
+    if (!ac || ac.state !== 'running') return;
+    const t = ac.currentTime + when;
+    const s = ac.createBufferSource(); s.buffer = noise;
+    s.playbackRate.value = 0.9 + Math.random() * 0.2;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    s.connect(f).connect(g).connect(ac.destination);
+    s.start(t); s.stop(t + dur + 0.02);
+  }
+  function thock(freq, gain, dur) {
+    if (!ac || ac.state !== 'running') return;
+    const t = ac.currentTime;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(freq * 0.55, t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g).connect(ac.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    detent() { burst(2900, 0.55, 0.022, 4); burst(1100, 0.3, 0.035, 2); },
+    tick() { burst(4200, 0.12, 0.012, 6); },
+    press() { thock(160, 0.35, 0.05); burst(1600, 0.5, 0.03, 3); },
+    release() { burst(3600, 0.3, 0.018, 5); },
+  };
+
+  /* ---------- Knob dial plates (printed on the panel) ---------- */
+  const pt = (a, r) => { const t = a * Math.PI / 180; return [+(r * Math.sin(t)).toFixed(1), +(-r * Math.cos(t)).toFixed(1)]; };
+  const arrow = (x1, y1, x2, y2) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), h = 2.6;
+    const l = [x2 - h * Math.cos(a - 0.6), y2 - h * Math.sin(a - 0.6)], r = [x2 - h * Math.cos(a + 0.6), y2 - h * Math.sin(a + 0.6)];
+    return `<path d="M${x1} ${y1}L${x2} ${y2}M${l[0].toFixed(1)} ${l[1].toFixed(1)}L${x2} ${y2}L${r[0].toFixed(1)} ${r[1].toFixed(1)}"/>`;
+  };
+  const person = '<circle cx="1.5" cy="-6.5" r="1.8" fill="#d9d6cf" stroke="none"/><path d="M2.5 -4L4 2H-1.5L-2 7.5"/>';
+  const shield = '<path d="M-9 -6Q-2 -10 6 -9.5" />';
+  const icons = [
+    person + arrow(-10, -6.5, -2, -6.5),
+    person + arrow(-10, -6.5, -2, -6.5) + arrow(-10, 3, -4, 6.5),
+    person + arrow(-10, 3, -4, 6.5),
+    person + arrow(-10, 3, -4, 6.5) + shield,
+    '<path d="M-9 5Q0 1 9 5L7 -6Q0 -8.5 -7 -6Z"/>' + arrow(-3.5, 2.5, -3.5, -4) + arrow(0, 2, 0, -4.5) + arrow(3.5, 2.5, 3.5, -4),
+  ];
+  const fanIcon = '<g fill="#d9d6cf">' + [0, 120, 240].map(r => `<ellipse cx="0" cy="-4.6" rx="2.6" ry="4.4" transform="rotate(${r}) rotate(28 0 -1)"/>`).join('') + '<circle r="1.6" fill="#111"/></g>';
+
+  function plate(cfg) {
+    let s = `<svg class="plate" viewBox="-100 -100 200 200" aria-hidden="true">`;
+    if (cfg.smooth) {
+      const [x1, y1] = pt(-135, 76), [x2, y2] = pt(135, 76);
+      s += `<defs><linearGradient id="tg" x1="-90" x2="90" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2f8cff"/><stop offset=".5" stop-color="#9c7fd6"/><stop offset="1" stop-color="#ff3a24"/></linearGradient></defs>`;
+      s += `<path d="M${x1} ${y1}A76 76 0 1 1 ${x2} ${y2}" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round" opacity=".6"/>`;
+      s += `<path d="M${x1} ${y1}A76 76 0 1 1 ${x2} ${y2}" fill="none" stroke="url(#tg)" stroke-width="7" stroke-linecap="round"/>`;
+      s += `<path d="M0 -86L-4 -93H4Z" fill="#d9d6cf"/>`;
+      s += `<g fill="#58a8ff"><circle cx="${pt(-150, 80)[0]}" cy="${pt(-150, 80)[1]}" r="3"/></g><g fill="#ff5a3a"><circle cx="${pt(150, 80)[0]}" cy="${pt(150, 80)[1]}" r="3"/></g>`;
+    } else {
+      cfg.angles.forEach((a, i) => {
+        const [tx1, ty1] = pt(a, 64), [tx2, ty2] = pt(a, 69);
+        s += `<line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#d9d6cf" stroke-width="2.4" stroke-linecap="round"/>`;
+        const [x, y] = pt(a, 84);
+        if (cfg.id === 'fan') {
+          const lab = cfg.marks[i];
+          s += lab === '•' ? `<circle cx="${x}" cy="${y}" r="3.6" fill="#d9d6cf"/>` : `<text x="${x}" y="${y + 6}" text-anchor="middle">${lab}</text>`;
+        } else {
+          s += `<g transform="translate(${x} ${y}) scale(1.45)" fill="none" stroke="#d9d6cf" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${icons[i]}</g>`;
+        }
+      });
+      if (cfg.id === 'fan') s += `<g transform="translate(0 84) scale(1.6)">${fanIcon}</g>`;
+    }
+    return s + '</svg>';
+  }
+
+  /* ---------- Knobs ---------- */
+  const STEP_ANGLES = [-120, -60, 0, 60, 120];
+  const configs = [
+    { id: 'fan', label: 'Fan', names: ['OFF', 'LO', '2', '3', 'HI'], marks: ['OFF', 'LO', '•', '•', 'HI'], angles: STEP_ANGLES, start: 1 },
+    { id: 'temp', label: 'Temperature', smooth: true, min: -135, max: 135, start: 0 },
+    { id: 'dir', label: 'Air direction', names: ['face', 'face and feet', 'feet', 'feet and defrost', 'defrost'], angles: STEP_ANGLES, start: 0 },
+  ];
+  const DEG_PER_F = 270 / 24; // 60°F .. 84°F, 72 at the top
+  const DETENT = 6;
+
+  const state = { fan: 1, temp: 0.5, dir: 0, rec: false, ac: false };
+  const knobs = {};
+  const host = $('#knobs');
+
+  configs.forEach(cfg => {
+    const dial = document.createElement('div');
+    dial.className = 'dial';
+    dial.innerHTML = plate(cfg) + '<div class="bezel"></div>' +
+      `<div class="knob" role="slider" tabindex="0" aria-label="${cfg.label}">` +
+      '<div class="cap-sh"><div class="cap rot"></div></div>' +
+      '<div class="fin-sh"><div class="fin-rot rot"><div class="fin"><i class="ptr"></i></div></div></div>' +
+      '<div class="gloss"></div></div>';
+    host.appendChild(dial);
+    const el = $('.knob', dial);
+    const k = { cfg, el, rots: dial.querySelectorAll('.rot'), pos: 0, vel: 0, target: 0, raw: 0, idx: cfg.start, f: 72, drag: false, wacc: 0 };
+    knobs[cfg.id] = k;
+    if (cfg.smooth) { el.setAttribute('aria-valuemin', 60); el.setAttribute('aria-valuemax', 84); }
+    else { el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', cfg.names.length - 1); }
+    const a0 = cfg.smooth ? 0 : cfg.angles[cfg.start];
+    k.pos = k.target = k.raw = a0;
+    commit(k, true);
+    render(k);
+
+    el.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      e.preventDefault();
+      el.focus({ preventScroll: true });
+      el.setPointerCapture(e.pointerId);
+      const r = el.getBoundingClientRect();
+      k.cx = r.left + r.width / 2; k.cy = r.top + r.height / 2;
+      k.last = angleOf(k, e); k.drag = true;
+      k.raw = restAngle(k);
+    });
+    el.addEventListener('pointermove', e => {
+      if (!k.drag) return;
+      const a = angleOf(k, e);
+      let d = a - k.last; if (d > 180) d -= 360; if (d < -180) d += 360;
+      k.last = a;
+      turnTo(k, k.raw + d, false);
+    });
+    const end = () => { if (!k.drag) return; k.drag = false; turnTo(k, k.raw, true); };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+
+    el.addEventListener('wheel', e => {
+      e.preventDefault();
+      k.wacc += e.deltaY * (e.deltaMode === 1 ? 33 : 1) - e.deltaX * 0.5;
+      while (Math.abs(k.wacc) >= 60) { const s = k.wacc < 0 ? 1 : -1; k.wacc += s * 60; nudge(k, s); }
+    }, { passive: false });
+
+    el.addEventListener('keydown', e => {
+      const big = cfg.smooth ? 3 : 1;
+      const m = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: big, PageDown: -big }[e.key];
+      if (m) { e.preventDefault(); nudge(k, m); }
+      else if (e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        const hi = e.key === 'End';
+        turnTo(k, cfg.smooth ? (hi ? cfg.max : cfg.min) : cfg.angles[hi ? 4 : 0], true);
+      }
+    });
+  });
+
+  function angleOf(k, e) { return Math.atan2(e.clientX - k.cx, -(e.clientY - k.cy)) * 180 / Math.PI; }
+  function restAngle(k) { return k.cfg.smooth ? k.raw : k.cfg.angles[k.idx]; }
+
+  function nudge(k, steps) {
+    if (k.cfg.smooth) {
+      let f = clamp(k.f + steps, 60, 84);
+      turnTo(k, (f - 72) * DEG_PER_F, true);
+    } else {
+      turnTo(k, k.cfg.angles[clamp(k.idx + steps, 0, 4)], true);
+    }
+  }
+
+  // Move the knob's "hand" to raw angle; the knob itself snaps, resists and springs.
+  function turnTo(k, raw, settle) {
+    const c = k.cfg;
+    if (c.smooth) {
+      raw = clamp(raw, c.min, c.max);
+      const wasIn = Math.abs(k.raw) < DETENT;
+      const isIn = Math.abs(raw) < DETENT;
+      k.raw = raw;
+      if (isIn && !wasIn) sfx.detent();
+      k.target = isIn ? (settle ? 0 : raw * 0.2) : raw;
+      if (settle && isIn) k.raw = 0;
+      const f = Math.round(72 + (isIn ? 0 : raw) / DEG_PER_F);
+      if (f !== k.f) { k.f = f; if (!isIn || !wasIn) sfx.tick(); }
+    } else {
+      raw = clamp(raw, c.angles[0] - 18, c.angles[4] + 18);
+      k.raw = raw;
+      const idx = clamp(Math.round((raw - c.angles[0]) / 60), 0, 4);
+      if (idx !== k.idx) { k.idx = idx; sfx.detent(); }
+      const a = c.angles[idx];
+      k.target = settle ? a : a + (raw - a) * 0.3;
+      if (settle) k.raw = a;
+    }
+    commit(k);
+    wakeLoop();
+  }
+
+  function commit(k, quiet) {
+    const c = k.cfg, el = k.el;
+    if (c.smooth) {
+      const f = Math.round(72 + (Math.abs(k.raw) < DETENT ? 0 : k.raw) / DEG_PER_F);
+      k.f = f;
+      state.temp = (clamp(k.raw, c.min, c.max) - c.min) / (c.max - c.min);
+      if (Math.abs(k.raw) < DETENT) state.temp = 0.5;
+      el.setAttribute('aria-valuenow', f);
+      el.setAttribute('aria-valuetext', `Temperature: ${f}°F`);
+    } else {
+      state[c.id] = k.idx;
+      el.setAttribute('aria-valuenow', k.idx);
+      el.setAttribute('aria-valuetext', `${c.label === 'Fan' ? 'Fan' : 'Air'}: ${c.names[k.idx]}`);
+    }
+    if (!quiet) applyState();
+  }
+
+  function render(k) {
+    const t = `rotate(${k.pos.toFixed(2)}deg)`;
+    k.rots.forEach(r => { r.style.transform = t; });
+  }
+
+  /* ---------- Push buttons ---------- */
+  document.querySelectorAll('.pbtn').forEach(b => {
+    const down = () => { if (!b.classList.contains('down')) { b.classList.add('down'); sfx.press(); } };
+    const up = () => { if (b.classList.contains('down')) { b.classList.remove('down'); sfx.release(); } };
+    b.addEventListener('pointerdown', e => { if (e.button > 0) return; down(); });
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointerleave', up);
+    b.addEventListener('pointercancel', up);
+    b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) down(); });
+    b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') up(); });
+    b.addEventListener('blur', up);
+    b.addEventListener('click', e => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on);
+      state[b.classList.contains('ac') ? 'ac' : 'rec'] = on;
+      if (e.detail === 0 && !b.classList.contains('down')) { // keyboard or programmatic: show a full press
+        b.classList.add('down'); sfx.press();
+        setTimeout(() => { b.classList.remove('down'); sfx.release(); }, 110);
+      }
+      applyState();
+    });
+  });
+
+  /* ---------- Page reacting to the controls ---------- */
+  const COLD = [70, 160, 255], MID = [226, 224, 216], HOT = [255, 84, 44];
+  let tint = MID;
+  const ZONES = [['face'], ['face', 'feet'], ['feet'], ['feet', 'defrost'], ['defrost']];
+  const zoneEls = { face: [...document.querySelectorAll('[data-zone=face]')], feet: [...document.querySelectorAll('[data-zone=feet]')], defrost: [...document.querySelectorAll('[data-zone=defrost]')] };
+  const fogEl = $('#fog');
+  let fog = 0.85;
+
+  function mix(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)); }
+  function applyState() {
+    const t = state.temp;
+    tint = t < 0.5 ? mix(COLD, MID, t * 2) : mix(MID, HOT, (t - 0.5) * 2);
+    const root = document.documentElement.style;
+    root.setProperty('--tint', tint.join(' '));
+    root.setProperty('--ta', (0.07 + Math.abs(t - 0.5) * 0.5).toFixed(3));
+    const zones = state.fan ? ZONES[state.dir] : [];
+    for (const z in zoneEls) zoneEls[z].forEach(el => el.classList.toggle('on', zones.includes(z)));
+    if (RM.matches) { fog = defrosting() ? 0 : 0.7; setFog(); }
+  }
+  function defrosting() { return state.fan > 0 && ZONES[state.dir].includes('defrost'); }
+  function setFog() { fogEl.style.setProperty('--clear', ((1 - fog) * 125 - 25).toFixed(1)); }
+
+  /* ---------- Air ---------- */
+  const cv = $('#air'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  size(); addEventListener('resize', size);
+
+  const P = [];
+  const RATE = [0, 40, 80, 130, 200], SPEED = [0, 120, 175, 240, 330];
+  let acc = 0, rr = 0;
+
+  function spawn(zone, sp) {
+    const els = zoneEls[zone], el = els[(rr++) % els.length];
+    const r = el.getBoundingClientRect();
+    if (r.bottom < -50 || r.top > H + 50) return;
+    const max = W < 600 ? 130 : 240;
+    if (P.length >= max) return;
+    let x = r.left + Math.random() * r.width, y, ang, spd = sp * (0.75 + Math.random() * 0.5), side = x < W / 2 ? -1 : 1;
+    if (zone === 'face') {
+      y = r.top + r.height * 0.4;
+      ang = -90 + (Math.random() - 0.5) * 40 + side * 12;
+    } else if (zone === 'feet') {
+      y = r.top + r.height * 0.7;
+      ang = 90 + (Math.random() - 0.5) * 60;
+    } else {
+      y = r.top + 2;
+      ang = -90 + (Math.random() - 0.5) * 16 + (x - (r.left + r.width / 2)) / r.width * 30;
+      spd *= 0.7;
+    }
+    const a = ang * Math.PI / 180;
+    const cold = 1 - state.temp * 2;
+    P.push({
+      x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+      age: 0, life: 0.9 + Math.random() * 0.9,
+      w: 0.8 + Math.random() * 2.2,
+      frost: state.ac && cold > 0.15 && Math.random() < cold * 0.45,
+      side, ph: Math.random() * 6.28, zone,
+    });
+  }
+
+  let running = false, last = 0;
+  function wakeLoop() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    let busy = false;
+
+    // knobs: spring towards target, with a little overshoot
+    for (const id in knobs) {
+      const k = knobs[id];
+      if (RM.matches) { k.pos = k.target; k.vel = 0; render(k); continue; }
+      const f = 700 * (k.target - k.pos) - 22 * k.vel;
+      k.vel += f * dt; k.pos += k.vel * dt;
+      if (Math.abs(k.target - k.pos) < 0.02 && Math.abs(k.vel) < 0.05) { k.pos = k.target; k.vel = 0; }
+      else busy = true;
+      render(k);
+    }
+
+    if (!RM.matches) {
+      busy = true;
+      // fog: builds slowly, defrost clears it from the bottom up (A/C dries the air faster)
+      if (defrosting()) {
+        const share = ZONES[state.dir].length === 1 ? 1 : 0.6;
+        fog -= dt * (0.04 + 0.035 * state.fan) * share * (state.ac ? 1.7 : 1);
+      } else {
+        fog += dt * (0.01 + (state.temp < 0.4 && !state.ac ? 0.01 : 0));
+      }
+      fog = clamp(fog, 0, 1); setFog();
+
+      if (state.fan && !document.hidden) {
+        acc += RATE[state.fan] * dt;
+        const zones = ZONES[state.dir];
+        while (acc >= 1) { acc -= 1; spawn(zones[(Math.random() * zones.length) | 0], SPEED[state.fan]); }
+      } else acc = 0;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = 'round';
+      const lite = mix(tint, [255, 255, 255], 0.35).join(',');
+      const loop = state.rec;
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i];
+        p.age += dt;
+        if (p.age >= p.life) { P[i] = P[P.length - 1]; P.pop(); continue; }
+        if (loop) { // recirculate: bend the stream round so it comes back
+          const th = p.side * (Math.PI * 1.25 / p.life) * dt;
+          const c = Math.cos(th), s = Math.sin(th);
+          const vx = p.vx * c - p.vy * s; p.vy = p.vx * s + p.vy * c; p.vx = vx;
+        }
+        const drag = loop ? 0.25 : p.zone === 'defrost' ? 0.35 : 0.8;
+        p.vx *= 1 - drag * dt; p.vy *= 1 - drag * dt;
+        p.vx += Math.sin(p.age * 9 + p.ph) * 60 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const a = Math.sin(Math.PI * p.age / p.life) * 0.6;
+        ctx.globalAlpha = a;
+        ctx.lineWidth = p.w;
+        ctx.strokeStyle = p.frost ? 'rgb(240,250,255)' : `rgb(${lite})`;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.05, p.y - p.vy * 0.05); ctx.stroke();
+        if (p.frost) { // a little ice crystal riding the stream
+          const s = 2.2 + p.w;
+          ctx.globalAlpha = a * 0.9; ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(p.x - s, p.y); ctx.lineTo(p.x + s, p.y);
+          ctx.moveTo(p.x, p.y - s); ctx.lineTo(p.x, p.y + s);
+          ctx.moveTo(p.x - s * .6, p.y - s * .6); ctx.lineTo(p.x + s * .6, p.y + s * .6);
+          ctx.moveTo(p.x - s * .6, p.y + s * .6); ctx.lineTo(p.x + s * .6, p.y - s * .6);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    } else {
+      P.length = 0; ctx.clearRect(0, 0, W, H);
+    }
+
+    if (busy) requestAnimationFrame(frame); else running = false;
+  }
+
+  RM.addEventListener && RM.addEventListener('change', () => { applyState(); wakeLoop(); });
+  applyState(); setFog(); wakeLoop();
+})();
+</script>
+</body>
+</html>
