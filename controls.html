@@ -108,11 +108,13 @@ body {
   padding: 0 16px 70px;
   background:
     var(--pebble),
+    radial-gradient(ellipse 62% 90px at 46% 0, rgba(255,255,255,.075), transparent),
+    linear-gradient(90deg, rgba(0,0,0,.5), transparent 24%, transparent 72%, rgba(0,0,0,.6)),
     radial-gradient(ellipse 70% 60% at 50% 30%, rgb(var(--tint) / calc(var(--ta) * .6)), transparent 80%),
-    linear-gradient(#1c1e22, #121316 160px, #0c0d0f);
-  background-size: 160px 160px, auto, auto;
-  border-radius: 50% 50% 0 0 / 22px 22px 0 0;
-  box-shadow: 0 -1px 0 #34373c;
+    linear-gradient(#24262b, #16171a 70px, #0f1012 200px, #0a0a0c 70%, #060607);
+  background-size: 160px 160px, auto, auto, auto, auto;
+  border-radius: 50% 50% 0 0 / 34px 34px 0 0;
+  box-shadow: 0 -1px 0 #3a3d42, inset 0 1px 0 rgba(255,255,255,.1), inset 0 2px 6px rgba(255,255,255,.04);
 }
 .defrost {
   position: relative; z-index: 1;
@@ -130,21 +132,21 @@ body {
   position: relative;
   width: clamp(96px, 26vw, 180px); height: clamp(34px, 8vw, 54px);
   padding: 5px; border-radius: 12px;
-  background: linear-gradient(#fafafa, #8a8a8a 42%, #e9e9e9 56%, #565656);
-  box-shadow: 0 5px 10px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.1);
+  background: linear-gradient(170deg, #fff, #8a8a8a 40%, #e9e9e9 54%, #4e4e4e);
+  box-shadow: 3px 6px 10px rgba(0,0,0,.7), 1px 1px 1px rgba(0,0,0,.6), inset 1px 1px 0 rgba(255,255,255,.7), inset -1px -1px 0 rgba(0,0,0,.35);
 }
 .vent i {
   display: block; height: 100%; border-radius: 8px;
   background: repeating-linear-gradient(#3a3a3a 0 1px, #1a1a1a 1px 3px, #030303 3px 7px);
-  box-shadow: inset 0 4px 7px #000;
+  box-shadow: inset 2px 4px 7px #000;
   transition: box-shadow .4s;
 }
-.vent.on i, .footwell.on { box-shadow: inset 0 4px 7px #000, inset 0 0 16px rgb(var(--tint) / .55); }
+.vent.on i, .footwell.on { box-shadow: inset 2px 4px 7px #000, inset 0 0 16px rgb(var(--tint) / .55); }
 .vent b {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 16px; height: 9px; border-radius: 3px;
   background: linear-gradient(#f4f4f4, #8c8c8c);
-  box-shadow: 0 2px 3px rgba(0,0,0,.8);
+  box-shadow: 1px 2px 3px rgba(0,0,0,.8);
 }
 
 /* The panel: chrome trim around textured black plastic */
@@ -152,29 +154,18 @@ body {
   position: relative; z-index: 3;
   width: min(720px, 100%); margin: 0 auto;
   padding: 6px; border-radius: 30px;
-  background: linear-gradient(#f2f2f2, #8d8d8d 26%, #fbfbfb 50%, #616161 74%, #c8c8c8);
-  box-shadow: 0 22px 34px rgba(0,0,0,.7), 0 6px 10px rgba(0,0,0,.6), 0 -1px 0 rgba(255,255,255,.25);
 }
+/* The faceplate itself: a sculpted SVG moulding drawn round the dials (see shell() in the script) */
+.shell { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; will-change: transform; }
 .panel-in {
   position: relative; overflow: hidden;
   border-radius: 24px;
   padding: clamp(10px, 2.6vw, 24px) clamp(6px, 2.6vw, 26px) clamp(18px, 3vw, 30px);
-  background:
-    var(--grain),
-    radial-gradient(ellipse 80% 60% at 50% 0%, #262729, #151617 62%, #0b0b0c);
-  background-size: 180px 180px, auto;
-  box-shadow: inset 0 3px 8px rgba(0,0,0,.95), inset 0 -1px 0 rgba(255,255,255,.07), inset 0 0 0 1px #000;
-}
-.panel-in::before { /* that early-2000s gloss swoosh */
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 46%;
-  border-radius: 24px 24px 50% 50% / 24px 24px 22% 22%;
-  background: linear-gradient(rgba(255,255,255,.11), rgba(255,255,255,.025) 70%, rgba(255,255,255,0));
-  pointer-events: none;
 }
 .screw {
   position: absolute; width: 13px; height: 13px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fafafa, #a3a3a3 42%, #4d4d4d 82%);
-  box-shadow: 0 0 0 2px #060606, 0 0 0 3px rgba(255,255,255,.06), inset 0 -1px 2px rgba(0,0,0,.6);
+  box-shadow: 0 0 0 2px #060606, .7px .7px 0 2.5px rgba(255,255,255,.08), inset -1px -1px 2px rgba(0,0,0,.6), 1px 2px 3px 2px rgba(0,0,0,.5);
   transform: rotate(var(--r, 20deg));
 }
 .screw::before, .screw::after {
@@ -182,14 +173,12 @@ body {
   background: #2e2e2e; box-shadow: 0 1px 0 rgba(255,255,255,.5);
 }
 .screw::after { transform: rotate(90deg); }
-.screw.tl { top: 10px; left: 12px; } .screw.tr { top: 10px; right: 12px; --r: 65deg; }
-.screw.bl { bottom: 10px; left: 12px; --r: 110deg; } .screw.br { bottom: 10px; right: 12px; --r: -15deg; }
+.screw.tl, .screw.tr { display: none; }
+.screw { left: -99px; } .screw.bl { --r: 110deg; } .screw.br { --r: -15deg; }
 
 .knobs { position: relative; display: flex; justify-content: space-evenly; }
 .seam {
   height: 3px; margin: clamp(4px, 1vw, 10px) -40px clamp(16px, 2.4vw, 24px);
-  background: linear-gradient(#000, #000 50%, #2b2c2e);
-  box-shadow: 0 1px 0 rgba(255,255,255,.07);
 }
 .buttons { display: flex; justify-content: center; gap: clamp(28px, 10vw, 80px); }
 
@@ -199,8 +188,10 @@ body {
 .plate text { font: 700 17px "Helvetica Neue", Arial, sans-serif; fill: #d9d6cf; letter-spacing: .04em; }
 .bezel {
   position: absolute; inset: 18.5%; border-radius: 50%;
-  background: radial-gradient(circle, #020202 76%, #0e0e0e 86%, #202122 100%);
-  box-shadow: inset 0 5px 9px rgba(0,0,0,.95), inset 0 -2px 2px rgba(255,255,255,.07), 0 0 0 1.5px #070707, 0 0 0 3px rgba(190,190,195,.28), 0 1px 0 3px rgba(255,255,255,.12);
+  background:
+    radial-gradient(circle closest-side, #030303 0 88.6%, rgba(0,0,0,.75) 90.6%, rgba(0,0,0,0) 92.5%, rgba(255,255,255,.22) 95%, rgba(0,0,0,0) 97.4%, rgba(0,0,0,.55) 100%),
+    conic-gradient(#bfc1c4 0deg, #7d7f83 22deg, #e8e9eb 58deg, #5e6064 92deg, #25262a 132deg, #4a4b4f 160deg, #1c1d20 196deg, #6f7175 238deg, #d6d8da 282deg, #fff 306deg, #fff 316deg, #aeb0b3 334deg, #bfc1c4 360deg);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.75), 1.5px 2.5px 3px rgba(0,0,0,.85), 3px 6px 10px rgba(0,0,0,.6);
 }
 .knob {
   position: absolute; inset: 22%; border-radius: 50%;
@@ -208,7 +199,7 @@ body {
 }
 .knob:active { cursor: grabbing; }
 .knob > div { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
-.cap-sh { filter: drop-shadow(0 7px 5px rgba(0,0,0,.8)) drop-shadow(0 2px 1px rgba(0,0,0,.9)); }
+.cap-sh { box-shadow: 3px 6px 6px rgba(0,0,0,.8), 1px 2px 1.5px rgba(0,0,0,.9); }
 .cap {
   position: absolute; inset: 0; border-radius: 50%;
   background:
@@ -219,7 +210,7 @@ body {
   content: ""; position: absolute; inset: 14%; border-radius: 50%;
   background: radial-gradient(circle, #141415, #1c1c1d 70%, #232324);
 }
-.fin-sh { filter: drop-shadow(0 4px 3px rgba(0,0,0,.85)) drop-shadow(0 1px 0 rgba(0,0,0,.9)); }
+.fin-sh { filter: drop-shadow(-.8px -.8px 0 rgba(255,255,255,.2)) drop-shadow(2.5px 4px 3px rgba(0,0,0,.85)) drop-shadow(.7px 1px 0 rgba(0,0,0,.9)); }
 .fin-rot { position: absolute; inset: 0; }
 .fin {
   position: absolute; left: 37%; width: 26%; top: 3%; bottom: 3%;
@@ -234,13 +225,13 @@ body {
 }
 .gloss {
   background:
-    radial-gradient(circle at 34% 24%, rgba(255,255,255,.17), rgba(255,255,255,0) 42%),
-    linear-gradient(rgba(255,255,255,.07), rgba(0,0,0,0) 45%, rgba(0,0,0,.3));
-  box-shadow: inset 0 1px 1px rgba(255,255,255,.14), inset 0 -1px 2px rgba(0,0,0,.5);
+    radial-gradient(circle at 31% 25%, rgba(255,255,255,.15), rgba(255,255,255,0) 40%),
+    linear-gradient(135deg, rgba(255,255,255,.07), rgba(0,0,0,0) 45%, rgba(0,0,0,.34));
+  box-shadow: inset 1.5px 1.5px 1px rgba(255,255,255,.17), inset -2px -2px 3px rgba(0,0,0,.55);
   transition: box-shadow .15s;
 }
 .knob:focus-visible .gloss {
-  box-shadow: 0 0 0 3px rgba(255,181,46,.85), 0 0 18px rgba(255,170,30,.55), inset 0 1px 1px rgba(255,255,255,.14);
+  box-shadow: 0 0 0 3px rgba(255,181,46,.85), 0 0 18px rgba(255,170,30,.55), inset 1.5px 1.5px 1px rgba(255,255,255,.17);
 }
 
 /* Push buttons */
@@ -254,25 +245,25 @@ body {
 .pbtn .well {
   position: absolute; inset: -6px -6px -3px; border-radius: 999px;
   background: #030303;
-  box-shadow: inset 0 4px 7px #000, 0 1px 0 rgba(255,255,255,.09), 0 -1px 0 rgba(0,0,0,.7);
+  box-shadow: inset 2px 4px 7px #000, .7px 1px 0 rgba(255,255,255,.1), -.5px -1px 0 rgba(0,0,0,.7);
 }
 .bcap {
   position: absolute; inset: 0; border-radius: 999px;
   display: flex; align-items: center; justify-content: center; padding-top: 9%;
   background: linear-gradient(#444547, #232425 46%, #121213 54%, #1d1e1f);
-  box-shadow: 0 5px 0 #000, 0 6px 2px rgba(0,0,0,.7), 0 12px 14px rgba(0,0,0,.7),
-              inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 4px rgba(0,0,0,.6);
+  box-shadow: 0 5px 0 #000, 1px 6px 2px rgba(0,0,0,.7), 4px 12px 14px rgba(0,0,0,.7),
+              inset 1px 1px 0 rgba(255,255,255,.26), inset -2px -3px 4px rgba(0,0,0,.6);
   transform: translateY(-5px);
   transition: transform 70ms ease-out, box-shadow 70ms ease-out;
 }
 .bcap::before { /* candy gloss */
   content: ""; position: absolute; left: 9%; right: 9%; top: 5%; height: 44%;
   border-radius: 999px;
-  background: linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,.04));
+  background: linear-gradient(100deg, rgba(255,255,255,.32), rgba(255,255,255,.1) 55%, rgba(255,255,255,.04));
 }
 .pbtn.down .bcap {
   transform: translateY(0);
-  box-shadow: 0 1px 0 #000, 0 1px 2px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 3px rgba(0,0,0,.6);
+  box-shadow: 0 1px 0 #000, 1px 1px 2px rgba(0,0,0,.7), inset 1px 1px 0 rgba(255,255,255,.16), inset -1px -2px 3px rgba(0,0,0,.6);
 }
 .pbtn:focus-visible .well { box-shadow: 0 0 0 3px rgba(255,181,46,.85), 0 0 16px rgba(255,170,30,.5); }
 .led {
@@ -333,6 +324,62 @@ body {
     </div>
 
     <div class="panel">
+      <svg class="shell" aria-hidden="true">
+        <defs>
+          <linearGradient id="lac" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#2b2c30"/><stop offset=".42" stop-color="#141517"/><stop offset="1" stop-color="#070708"/></linearGradient>
+          <linearGradient id="chr" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".16" stop-color="#9d9fa3"/><stop offset=".34" stop-color="#eceef0"/><stop offset=".44" stop-color="#fdfdfd"/><stop offset=".6" stop-color="#55575a"/><stop offset=".76" stop-color="#a9abae"/><stop offset=".9" stop-color="#36373a"/><stop offset="1" stop-color="#8b8d90"/></linearGradient>
+          <linearGradient id="streak" x1="0" y1="0" x2="1" y2=".7"><stop offset=".08" stop-color="#fff" stop-opacity="0"/><stop offset=".24" stop-color="#fff" stop-opacity=".085"/><stop offset=".29" stop-color="#fff" stop-opacity=".06"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity=".04"/><stop offset=".69" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <radialGradient id="vig" cx=".42" cy=".38" r=".75"><stop offset=".55" stop-opacity="0"/><stop offset="1" stop-opacity=".45"/></radialGradient>
+          <linearGradient id="refl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <filter id="mould" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/>
+            <feDiffuseLighting in="b" surfaceScale="15" diffuseConstant="1" lighting-color="#fff" result="d"><feDistantLight azimuth="225" elevation="30"/></feDiffuseLighting>
+            <feColorMatrix in="d" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 0 0 0 .7"/>
+            <feGaussianBlur stdDeviation="1.2" result="dk"/>
+            <feSpecularLighting in="b" surfaceScale="15" specularConstant=".55" specularExponent="16" lighting-color="#fff"><feDistantLight azimuth="225" elevation="22"/></feSpecularLighting>
+            <feGaussianBlur stdDeviation="1.2" result="s"/>
+            <feMerge result="m"><feMergeNode in="SourceGraphic"/><feMergeNode in="dk"/><feMergeNode in="s"/></feMerge>
+            <feComposite in="m" in2="SourceAlpha" operator="in"/>
+          </filter>
+          <filter id="well" color-interpolation-filters="sRGB" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="b"/>
+            <feDiffuseLighting in="b" surfaceScale="-8" diffuseConstant="1" lighting-color="#fff" result="d"><feDistantLight azimuth="225" elevation="30"/></feDiffuseLighting>
+            <feColorMatrix in="d" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 0 0 0 .7" result="dk"/>
+            <feSpecularLighting in="b" surfaceScale="-8" specularConstant=".5" specularExponent="16" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="22"/></feSpecularLighting>
+            <feMerge result="m"><feMergeNode in="SourceGraphic"/><feMergeNode in="dk"/><feMergeNode in="s"/></feMerge>
+            <feComposite in="m" in2="b" operator="in"/>
+          </filter>
+          <filter id="bead" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/>
+            <feSpecularLighting in="b" surfaceScale="5" specularConstant="1.3" specularExponent="26" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="26"/></feSpecularLighting>
+            <feDiffuseLighting in="b" surfaceScale="5" diffuseConstant="1" lighting-color="#fff" result="d"><feDistantLight azimuth="225" elevation="30"/></feDiffuseLighting>
+            <feColorMatrix in="d" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 0 0 0 .75" result="dk"/>
+            <feMerge result="m"><feMergeNode in="SourceGraphic"/><feMergeNode in="dk"/><feMergeNode in="s"/></feMerge>
+            <feComposite in="m" in2="SourceAlpha" operator="in"/>
+          </filter>
+          <filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .16 0 0 0 -.075"/></filter>
+          <filter id="smudge" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".014 .02" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .13 0 0 0 -.05"/></filter>
+          <filter id="soft" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+          <filter id="soft2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.5"/></filter>
+          <clipPath id="clip"><path class="sp"/></clipPath>
+        </defs>
+        <path class="sp" fill="#000" opacity=".8" filter="url(#soft)" transform="translate(7 16)"/>
+        <path class="sp" fill="#000" opacity=".7" filter="url(#soft2)" transform="translate(2 4)"/>
+        <path class="sp" fill="url(#lac)" filter="url(#mould)"/>
+        <g class="wells"></g>
+        <g clip-path="url(#clip)">
+          <rect width="100%" height="100%" filter="url(#grain)"/>
+          <rect width="100%" height="100%" filter="url(#smudge)"/>
+          <rect width="100%" height="100%" fill="url(#streak)"/>
+          <rect width="100%" height="100%" fill="url(#vig)"/>
+          <path class="scr" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width=".5" stroke-linecap="round"/>
+          <path class="seamp" fill="none" stroke="#000" stroke-width="2.5" stroke-opacity=".85"/>
+          <path class="seamp" fill="none" stroke="#fff" stroke-width="1" stroke-opacity=".07" transform="translate(0 2)"/>
+          <path class="sp edge" fill="none" stroke="#000" stroke-opacity=".75" filter="url(#soft2)"/>
+          <path class="sp refl" fill="none" stroke="url(#refl)" filter="url(#soft2)" transform="translate(0 3)"/>
+        </g>
+        <path class="sp trim" fill="none" stroke="url(#chr)" filter="url(#bead)"/>
+      </svg>
       <div class="panel-in">
         <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
         <div class="knobs" id="knobs"></div>
@@ -626,6 +673,43 @@ body {
       applyState();
     });
   });
+
+  /* ---------- Faceplate: a moulding with a boss round each dial, drawn to fit the layout ---------- */
+  const panelEl = $('.panel'), shellEl = $('.shell');
+  function shell() {
+    const P = panelEl.getBoundingClientRect(), W = P.width, H = P.height;
+    const ds = [...document.querySelectorAll('.dial')].map(d => d.getBoundingClientRect());
+    if (ds.length !== 3 || !W) return;
+    const n = v => v.toFixed(1), D = ds[0].width, cy = ds[0].top - P.top + D / 2, cx = ds.map(r => r.left - P.left + D / 2);
+    const t = clamp(D * .042, 4.5, 7.5), o = t / 2, r = D * .6 + 2 - o, f = D * .22 + o;
+    const B = H - o, xl = cx[0] - r, xr = cx[2] + r, m = W / 2;
+    const sy0 = $('.seam').getBoundingClientRect().top - P.top;
+    let d = `M${n(xl)} ${n(cy)}`;
+    for (let i = 0; i < 2; i++) {
+      const h = (cx[i + 1] - cx[i]) / 2, fx = cx[i] + h, fy = cy - Math.sqrt(Math.max(0, (r + f) ** 2 - h * h)), k = r / (r + f);
+      d += `A${n(r)} ${n(r)} 0 0 1 ${n(cx[i] + (fx - cx[i]) * k)} ${n(cy + (fy - cy) * k)}A${n(f)} ${n(f)} 0 0 0 ${n(cx[i + 1] + (fx - cx[i + 1]) * k)} ${n(cy + (fy - cy) * k)}`;
+    }
+    d += `A${n(r)} ${n(r)} 0 0 1 ${n(xr)} ${n(cy)}C${n(xr)} ${n(cy + .95 * (B - cy))} ${n(m + .55 * (xr - m))} ${n(B)} ${n(m)} ${n(B)}C${n(m - .55 * (m - xl))} ${n(B)} ${n(xl)} ${n(cy + .95 * (B - cy))} ${n(xl)} ${n(cy)}Z`;
+    shellEl.querySelectorAll('.sp').forEach(p => p.setAttribute('d', d));
+    shellEl.querySelector('.trim').setAttribute('stroke-width', n(t));
+    shellEl.querySelector('.edge').setAttribute('stroke-width', n(t + 4));
+    shellEl.querySelector('.refl').setAttribute('stroke-width', n(t + 4));
+    const bw = $('.pbtn').getBoundingClientRect(), bl = bw.left - P.left, room = bl - 6 - xl, sx = xl + room * .55, scy = sy0 + (B - sy0) * .4;
+    const scr = document.querySelectorAll('.screw');
+    const pi = $('.panel-in').getBoundingClientRect(), ox = pi.left - P.left + 6.5, oy = pi.top - P.top + 6.5;
+    const hid = room < 60 ? 'display:none;' : '';
+    scr[2].style.cssText = hid + `left:${n(sx - ox)}px;top:${n(scy - oy)}px`; scr[3].style.cssText = hid + `left:${n(W - sx - ox)}px;top:${n(scy - oy)}px`;
+    const S = D * .07;
+    shellEl.querySelectorAll('#mould feGaussianBlur[in]').forEach(g => g.setAttribute('stdDeviation', n(S)));
+    shellEl.querySelectorAll('#mould [surfaceScale]').forEach(g => g.setAttribute('surfaceScale', n(S * 1.4)));
+    shellEl.querySelector('.wells').innerHTML = cx.map(x => `<circle cx="${n(x)}" cy="${n(cy)}" r="${n(D * .36)}" fill="#000" fill-opacity=".22" filter="url(#well)"/>`).join('');
+    const sy = $('.seam').getBoundingClientRect().top - P.top + 1.5;
+    shellEl.querySelectorAll('.seamp').forEach(p => p.setAttribute('d', `M0 ${n(sy)}Q${n(m)} ${n(sy + D * .08)} ${n(W)} ${n(sy)}`));
+    shellEl.querySelector('.scr').setAttribute('d', [[.2, .63, .07, -.02], [.71, .3, .05, -.025], [.56, .82, .04, .015], [.34, .2, .03, -.012], [.44, .5, .022, .03]]
+      .map(([x, y, w, s]) => `M${n(x * W)} ${n(y * H)}l${n(w * W)} ${n(s * H)}`).join(''));
+  }
+  shell();
+  if (window.ResizeObserver) new ResizeObserver(shell).observe(panelEl); else addEventListener('resize', shell);
 
   /* ---------- Page reacting to the controls ---------- */
   const COLD = [70, 160, 255], MID = [226, 224, 216], HOT = [255, 84, 44];
