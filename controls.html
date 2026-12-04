@@ -560,7 +560,6 @@ body {
       const wasIn = Math.abs(k.raw) < DETENT;
       const isIn = Math.abs(raw) < DETENT;
       k.raw = raw;
-      if (isIn && !wasIn) sfx.detent();
       k.target = isIn ? (settle ? 0 : raw * 0.2) : raw;
       if (settle && isIn) k.raw = 0;
       const f = Math.round(72 + (isIn ? 0 : raw) / DEG_PER_F);
