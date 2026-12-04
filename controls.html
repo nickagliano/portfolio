@@ -426,9 +426,10 @@ body {
   const toFace = arrow(-13, -7.5, -4.6, -7.5);   // tip stops 6.3 short of the head
   const toFeet = arrow(-13.5, 0.4, -8.6, 4.2);  // tip stops ~6 short of the foot
   // The defrost icon in miniature (same drawing, scaled, strokes kept as heavy) above the feet arrow, for "feet and defrost".
-  const miniLifts = [-3.4, 3.4].map(x => `<path d="M${x} 3.4V-3.4M${x - 2} -1.2L${x} -3.6L${x + 2} -1.2"/>`).join('');
-  const windshield = '<path d="M-10 7Q0 4.6 10 7L8 -7Q0 -9.2 -8 -7Z"/>';
-  const lifts = [-4, 0, 4].map(x => `<path d="M${x} 3.6C${x - 1.4} 1.6 ${x + 1.4} -0.4 ${x} -2.4"/><path d="M${x - 1.6} -1L${x} -3.2L${x + 1.6} -1"/>`).join('');
+  const miniLifts = [-3.6, 3.6].map(x => `<path d="M${x} 8.5V-3.4M${x - 2} -1.2L${x} -3.8L${x + 2} -1.2"/>`).join('');
+  // Defrost, as on real dashboards: a windshield open at the bottom, three wavy arrows rising up through it.
+  const windshield = '<path d="M-10.5 3L-8.6 -6Q0 -9.6 8.6 -6L10.5 3"/>';
+  const lifts = [-4.2, 0, 4.2].map(x => `<path d="M${x} 8.5C${x - 1.8} 6 ${x + 1.8} 3.4 ${x} 0.9C${x - 1.5} -0.7 ${x + 0.9} -2.1 ${x} -3.4"/><path d="M${x - 1.8} -1.4L${x} -4L${x + 1.8} -1.4"/>`).join('');
   const glassTop = `<g transform="translate(-7.6 -8.4) scale(0.6)" stroke-width="2.9">${windshield}${miniLifts}</g>`;
   // Each drawing is shifted so its own bounds are centred on the tick's line (the arrows make them lopsided).
   const centred = (dx, dy, svg) => `<g transform="translate(${dx} ${dy})">${svg}</g>`;
@@ -437,7 +438,7 @@ body {
     centred(3.6, 0.9, person + toFace + toFeet),
     centred(3.6, 0.9, person + toFeet),
     centred(3.6, 2.75, person + toFeet + glassTop),
-    centred(0, 1.1, windshield + lifts),
+    centred(0, 0.55, windshield + lifts),
   ];
   const fanIcon = '<g fill="#d9d6cf">' + [0, 120, 240].map(r => `<ellipse cx="0" cy="-4.6" rx="2.6" ry="4.4" transform="rotate(${r}) rotate(28 0 -1)"/>`).join('') + '<circle r="1.6" fill="#111"/></g>';
 
