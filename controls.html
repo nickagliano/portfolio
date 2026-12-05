@@ -477,7 +477,7 @@ body {
   // with solid heads rising through it, their tails crossing the bottom edge.
   // Defrost, as on real dashboards: a closed, rounded windshield with three wavy arrows rising inside it.
   const windshield = '<path d="M-10.6 -7.3Q0 -10.9 10.6 -7.3Q12.2 -6.8 11.8 -5.4L8.55 6.2C3.2 5 -3.2 5 -8.55 6.2L-11.8 -5.4Q-12.2 -6.8 -10.6 -7.3Z"/>';
-  const lifts = [-5.2, 0, 5.2].map(x => `<path d="M${x} 0.6Q${x + 0.6} 5.5 ${x - 0.9} 9.4"/><path d="M${x - 2.05} 1L${x} -3.6L${x + 2.05} 1Z" fill="#d9d6cf" stroke-width="0.4"/>`).join('');
+  const lifts = [-5.2, 0, 5.2].map(x => `<path d="M${x} 0.8C${x + 1.3} 2.3 ${x + 1.3} 3.7 ${x} 5.1S${x - 1.3} 8 ${x} 9.5"/><path d="M${x - 2.05} 1L${x} -3.6L${x + 2.05} 1Z" fill="#d9d6cf" stroke-width="0.4"/>`).join('');
   const glassTop = `<g transform="translate(-8 -8.4) scale(0.5)" stroke-width="3.5">${windshield}${lifts}</g>`;
   // Each drawing is shifted so its own bounds are centred on the tick's line (the arrows make them lopsided).
   const centred = (dx, dy, svg) => `<g transform="translate(${dx} ${dy})">${svg}</g>`;
@@ -503,7 +503,7 @@ body {
       cfg.angles.forEach((a, i) => {
         const [tx1, ty1] = pt(a, 64), [tx2, ty2] = pt(a, 69);
         s += `<line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#d9d6cf" stroke-width="2.4" stroke-linecap="round"/>`;
-        const [x, y] = pt(a, cfg.id === 'fan' ? 84 : 90);
+        const [x, y] = pt(a, cfg.id === 'fan' ? 84 : i === 4 ? 96 : 90);
         if (cfg.id === 'fan') {
           const lab = cfg.marks[i];
           // Words sit beside their tick, reading away from it, so they never cross the tick mark.
