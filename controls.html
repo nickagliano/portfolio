@@ -477,10 +477,10 @@ body {
   // with solid heads rising through it, their tails crossing the bottom edge.
   // Defrost, as on real dashboards: a closed, rounded windshield with three wavy arrows rising inside it.
   const windshield = '<path d="M-10.6 -7.3Q0 -10.9 10.6 -7.3Q12.2 -6.8 11.8 -5.4L8.55 6.2C3.2 5 -3.2 5 -8.55 6.2L-11.8 -5.4Q-12.2 -6.8 -10.6 -7.3Z"/>';
-  const lifts = [-5.2, 0, 5.2].map(x => `<path d="M${x} 0.8C${x + 1.3} 2.3 ${x + 1.3} 3.7 ${x} 5.1S${x - 1.3} 8 ${x} 9.5"/><path d="M${x - 2.05} 1L${x} -3.6L${x + 2.05} 1Z" fill="#d9d6cf" stroke-width="0.4"/>`).join('');
+  const lifts = [-5.2, 0, 5.2].map(x => `<path d="M${x} 0.6V2.2C${x + 1.3} 3.3 ${x + 1.3} 4.6 ${x} 5.7S${x - 1.3} 8.2 ${x} 9.5"/><path d="M${x - 2.05} 1L${x} -3.6L${x + 2.05} 1Z" fill="#d9d6cf" stroke-width="0.4"/>`).join('');
   // The small windshield is drawn with its own thinner lines (not the big icon shrunk, whose lines clot): the same
   // shape, three wiggling arrows with small solid heads.
-  const miniLifts = [-4.7, 0, 4.7].map(x => `<path d="M${x} 0.6C${x + 1.3} 2.2 ${x + 1.3} 3.6 ${x} 5S${x - 1.3} 7.6 ${x} 9.2" stroke-width="1.5"/><path d="M${x - 1.55} 0.9L${x} -3.4L${x + 1.55} 0.9Z" fill="#d9d6cf" stroke-width="0.5"/>`).join('');
+  const miniLifts = [-4.7, 0, 4.7].map(x => `<path d="M${x} 0.6V2.2C${x + 1.3} 3.2 ${x + 1.3} 4.4 ${x} 5.4S${x - 1.3} 7.8 ${x} 9.2" stroke-width="1.5"/><path d="M${x - 1.55} 0.9L${x} -3.4L${x + 1.55} 0.9Z" fill="#d9d6cf" stroke-width="0.5"/>`).join('');
   const glassTop = `<g transform="translate(-8.3 -7.6) scale(0.62)" stroke-width="1.9">${windshield}${miniLifts}</g>`;
   // Each drawing is shifted so its own bounds are centred on the tick's line (the arrows make them lopsided).
   const centred = (dx, dy, svg) => `<g transform="translate(${dx} ${dy})">${svg}</g>`;
